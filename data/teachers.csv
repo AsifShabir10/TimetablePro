@@ -1,0 +1,6 @@
+teacher_id,teacher_name,max_per_day,preferred_slots
+T01,Teacher 1,4,
+T02,Teacher 2,4,
+T03,Teacher 3,4,Mon;Tue;Wed
+T04,Teacher 4,4,
+T05,Teacher 5,4,Mon1;Mon2;Mon3;Wed1;Wed2;Wed3;Thu1;Thu2;Thu3

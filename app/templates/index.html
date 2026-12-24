@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TimetablePro</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div>
+    <h1>TimetablePro</h1>
+    <p>University timetable generator with a parallel MPI engine. Group 8: Muhammad Asif (ITF11251), Arshmah Zafar (ITF11246)</p>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-tab="timetable" aria-selected="true">Timetable</button>
+    <button role="tab" data-tab="data" aria-selected="false">Data</button>
+    <button role="tab" data-tab="rules" aria-selected="false">Rules</button>
+  </nav>
+</header>
+
+<div id="message" role="status" hidden></div>
+
+<main>
+  <!-- ================= Timetable ================= -->
+  <section id="tab-timetable">
+    <form id="generateForm" class="card">
+      <div class="row">
+        <label>MPI processes
+          <select name="processes">
+            <option>1</option><option>2</option><option selected>4</option><option>8</option>
+          </select>
+        </label>
+        <label>Stop after
+          <select name="mode"><option value="time">a time limit</option><option value="iterations">a number of iterations</option></select>
+        </label>
+        <label data-mode="time">Seconds <input name="seconds" type="number" min="0.5" max="300" step="0.5" value="3"></label>
+        <label data-mode="iterations" hidden>Iterations per process <input name="iterations" type="number" min="1000" max="100000000" step="1000" value="500000"></label>
+        <button class="primary" type="submit">Generate timetable</button>
+      </div>
+      <details>
+        <summary>Parallel settings</summary>
+        <div class="row">
+          <label>Times the processes share their best timetable <input name="exchanges" type="number" min="0" max="500" value="50"></label>
+          <label>Extra workers added during the run <input name="extra_workers" type="number" min="0" max="8" value="0"></label>
+          <label>Random seed (optional) <input name="seed" type="number" min="0" max="2147483648" placeholder="new each time"></label>
+        </div>
+        <p class="hint" id="cpuHint"></p>
+      </details>
+    </form>
+
+    <div id="empty" class="card" hidden>
+      <h2>No timetable yet</h2>
+      <p>Check your courses, teachers, sections and rooms on the Data tab, then press Generate timetable.</p>
+    </div>
+
+    <div id="result" hidden>
+      <div id="outdated" class="notice" hidden>The data or rules changed after this timetable was generated. Generate it again to include the changes.</div>
+      <div class="card">
+        <div id="stats" class="stats"></div>
+        <details><summary>How the search went</summary><div id="search"></div></details>
+      </div>
+
+      <div class="card">
+        <div class="row toolbar">
+          <label>View by
+            <select id="view"><option value="section">Section</option><option value="teacher">Teacher</option><option value="room">Room</option></select>
+          </label>
+          <label>Show <select id="who"></select></label>
+          <label>Layout <select id="layout"><option value="grid">Week grid</option><option value="list">List</option></select></label>
+          <span class="space"></span>
+          <button type="button" id="undo">Undo move</button>
+          <button type="button" id="pdfOne">PDF of this view</button>
+          <button type="button" id="pdfAll">PDF of all</button>
+          <a class="button" href="/export/csv">CSV</a>
+        </div>
+        <p class="hint">Drag a class to another time, or click it to choose the time and room.</p>
+        <div id="grid" class="scroll"></div>
+      </div>
+
+      <div class="card">
+        <h2>Clash report</h2>
+        <div id="clashes"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Data ================= -->
+  <section id="tab-data" hidden>
+    <div class="card">
+      <div class="row toolbar">
+        <div class="segmented" id="tableTabs">
+          <button data-table="courses" aria-pressed="true">Courses</button><button data-table="teachers" aria-pressed="false">Teachers</button><button data-table="sections" aria-pressed="false">Sections</button><button data-table="rooms" aria-pressed="false">Rooms</button>
+        </div>
+        <span class="space"></span>
+        <button type="button" class="primary" id="addRow">Add</button>
+        <button type="button" id="importBtn">Import CSV</button>
+        <input type="file" id="importFile" accept=".csv,text/csv" hidden>
+        <button type="button" id="exportBtn">Export CSV</button>
+      </div>
+      <div id="dataTable" class="scroll"></div>
+    </div>
+    <div class="card">
+      <h2>Sample data</h2>
+      <p class="hint">Loading a sample replaces all courses, teachers, sections, rooms and rules.</p>
+      <div class="row">
+        {% for key, name in samples.items() %}<button type="button" data-sample="{{ key }}">{{ name }}</button>{% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= Rules ================= -->
+  <section id="tab-rules" hidden>
+    <div class="card">
+      <h2>Always obeyed</h2>
+      <ul>
+        <li>A teacher, a section or a room never has two classes at the same time.</li>
+        <li>Lab courses are held in labs.</li>
+        <li>The room has a seat for every student of the section.</li>
+      </ul>
+    </div>
+    <form id="rulesForm" class="card">
+      <h2>Preferences</h2>
+      <p class="hint">A higher number makes a preference more important. 0 switches it off.</p>
+      <div id="rulesList"></div>
+      <button class="primary" type="submit">Save rules</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="rowDialog"><form method="dialog" id="rowForm">
+  <h2></h2><div id="rowFields"></div><p class="error" role="alert"></p>
+  <div class="row end"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Save</button></div>
+</form></dialog>
+
+<dialog id="moveDialog"><form method="dialog" id="moveForm">
+  <h2>Move class</h2><p id="moveTitle"></p>
+  <label>Day <select name="day"></select></label>
+  <label>Time <select name="slot_time"></select></label>
+  <label>Room <select name="room_id"></select></label>
+  <p class="error" role="alert"></p>
+  <div class="row end"><button type="button" data-close>Cancel</button><button class="primary" type="submit">Move</button></div>
+</form></dialog>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

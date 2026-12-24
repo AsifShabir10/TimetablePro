@@ -1,0 +1,19 @@
+teacher_id,teacher_name,max_per_day,preferred_slots
+T01,Teacher 1,4,Mon;Tue;Thu
+T02,Teacher 2,4,
+T03,Teacher 3,4,
+T04,Teacher 4,4,Mon;Thu;Fri
+T05,Teacher 5,4,
+T06,Teacher 6,4,
+T07,Teacher 7,4,Mon;Tue;Wed
+T08,Teacher 8,4,
+T09,Teacher 9,4,
+T10,Teacher 10,4,Mon;Wed;Thu
+T11,Teacher 11,4,
+T12,Teacher 12,4,
+T13,Teacher 13,4,Mon;Tue;Wed
+T14,Teacher 14,4,
+T15,Teacher 15,4,
+T16,Teacher 16,4,Mon;Wed;Fri
+T17,Teacher 17,4,
+T18,Teacher 18,4,

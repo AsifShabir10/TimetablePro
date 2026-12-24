@@ -1,0 +1,7 @@
+rule,weight
+preferred_time,5
+student_gap,3
+same_day_course,4
+teacher_overload,4
+last_slot,1
+lab_misuse,1

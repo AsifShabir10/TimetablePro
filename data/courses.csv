@@ -1,0 +1,10 @@
+course_id,course_name,teacher_id,section_id,requires_lab,sessions_per_week,preferred_slots
+IT301,Parallel & Distributed Computing,T01,BSIT-7A,1,3,
+IT302,Software Project Management,T02,BSIT-7A,0,2,
+IT303,Computer Networks,T03,BSIT-7A,1,3,
+IT304,Information Security,T04,BSIT-7A,0,2,
+IT305,Artificial Intelligence,T05,BSIT-7B,1,3,
+IT306,Web Engineering,T02,BSIT-7B,1,3,
+IT307,COAL,T01,BSIT-7B,1,2,
+IT308,Technical Writing,T04,BSIT-7B,0,2,
+IT309,Cyber Security,T01,BSIT-7C,0,2,
